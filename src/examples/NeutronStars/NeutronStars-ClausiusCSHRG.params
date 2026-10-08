@@ -1,0 +1,9 @@
+# Clausius mean-field + Carnahan-Starling excluded-volume example
+# muB scan and interaction parameters
+muBmin 0.940
+muBmax 1.500
+muBstep 0.010
+include_leptons 1
+a 0.160
+b 2.236
+c 2.236
