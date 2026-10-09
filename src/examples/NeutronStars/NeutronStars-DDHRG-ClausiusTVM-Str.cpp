@@ -33,7 +33,7 @@
  * Options: yyfull 1 keeps b_ij of hyperon-hyperon pairs at the non-strange value (strangeness factor on YN only);
  * cnonstrange 1 uses only the non-strange baryon density in the Clausius denominator 1 + c n_s;
  * upot 1 prints test-particle potentials U_i = mu_i - mu*_i in symmetric matter at n0 and exits.
- * lqcd 1 prints mu = 0 susceptibilities for T = lqcd_Tmin..lqcd_Tmax (MeV, step lqcd_dT) and exits:
+ * lqcd 1 (2: plus chi2, chi4 of B + tQ + sS, t, s = -2..2, for all mixed BQS) prints mu = 0 susceptibilities for T = lqcd_Tmin..lqcd_Tmax (MeV, step lqcd_dT) and exits:
  *   chi2B, chi4B, chi2S, chi11BS, chi2Q, chi11BQ, chi11QS, P/T^4 and the spectrum-insensitive ratios
  *   chi31BS/chi11BS, chi22BS/chi11BS, chi13BS/chi11BS, chi31BQ/chi11BQ (mixed 4th order from chi4 of B + t X,
  *   t = 1, -1, 2). Used to fix a_BS, b_BS from lattice QCD (aijlat-*.params; data in input/lqcd).
@@ -74,11 +74,15 @@ using namespace thermalfist;
 class MeanFieldModelMultiClausius : public MeanFieldModelMultiBase {
 public:
   // w_i: weight of species i in the denominator density n_s = sum_{i in s} w_i n_i (default 1 for all)
+  // optional three-body term v3 = d3 * Y * N^2 per sector, Y = sum_i u_i n_i (hyperons), N = sum_i z_i n_i (non-strange baryons)
   MeanFieldModelMultiClausius(const vector<vector<double>> &a, double c, const vector<int> &sector,
-                              const vector<double> &w = vector<double>())
-    : MeanFieldModelMultiBase(a.size()), m_a(a), m_c(c), m_sector(sector), m_w(w)
+                              const vector<double> &w = vector<double>(), double d3 = 0.,
+                              const vector<double> &u = vector<double>(), const vector<double> &z = vector<double>())
+    : MeanFieldModelMultiBase(a.size()), m_a(a), m_c(c), m_sector(sector), m_w(w), m_d3(d3), m_u(u), m_z(z)
   {
     if (m_w.empty()) m_w.assign(a.size(), 1.);
+    if (m_u.empty()) m_u.assign(a.size(), 0.);
+    if (m_z.empty()) m_z.assign(a.size(), 0.);
     // symmetrize
     for (int i = 0; i < m_N; ++i)
       for (int j = 0; j < m_N; ++j)
@@ -86,6 +90,8 @@ public:
     ComputeComponents();
     m_Qs = vector<double>(3, 0.);
     m_ns = vector<double>(3, 0.);
+    m_Y = vector<double>(3, 0.);
+    m_Nz = vector<double>(3, 0.);
   }
   virtual ~MeanFieldModelMultiClausius() {}
 
@@ -93,12 +99,15 @@ public:
     MeanFieldModelMultiBase::SetDensities(n);
     m_ns.assign(3, 0.);
     m_Qs.assign(3, 0.);
+    m_Y.assign(3, 0.); m_Nz.assign(3, 0.);
     m_Qi.assign(m_componentsNumber, 0.);
     for (int I = 0; I < m_componentsNumber; ++I) {
       int ti = m_componentsFrom[I];
       int s = m_sector[ti];
       if (s == 0) continue;
       m_ns[s] += m_w[ti] * m_densities_components[I];
+      m_Y[s] += m_u[ti] * m_densities_components[I];
+      m_Nz[s] += m_z[ti] * m_densities_components[I];
       for (int J = 0; J < m_componentsNumber; ++J) {
         int tj = m_componentsFrom[J];
         if (m_sector[tj] != s) continue;
@@ -111,7 +120,7 @@ public:
   virtual double v() const {
     double ret = 0.;
     for (int s = 1; s <= 2; ++s)
-      ret += -m_Qs[s] / (1. + m_c * m_ns[s]);
+      ret += -m_Qs[s] / (1. + m_c * m_ns[s]) + m_d3 * m_Y[s] * m_Nz[s] * m_Nz[s];
     return ret;
   }
   // Q_i = dQ/dn_i, Q_ij = 2 a_ij ; derivatives of D^{-1} with D = 1 + c n_s
@@ -120,7 +129,8 @@ public:
     if (s == 0) return 0.;
     double D = 1. + m_c * m_ns[s];
     double Qi = m_Qi[m_components[i]];
-    return -Qi / D + m_c * m_w[i] * m_Qs[s] / D / D;
+    return -Qi / D + m_c * m_w[i] * m_Qs[s] / D / D
+           + m_d3 * (m_u[i] * m_Nz[s] * m_Nz[s] + 2. * m_z[i] * m_Y[s] * m_Nz[s]);
   }
   virtual double d2v(int i, int j) const {
     int s = m_sector[i];
@@ -129,7 +139,8 @@ public:
     double Qi = m_Qi[m_components[i]], Qj = m_Qi[m_components[j]];
     double Q = m_Qs[s], c = m_c;
     const double wi = m_w[i], wj = m_w[j];
-    return -(2. * m_a[i][j]) / D + c * (wj * Qi + wi * Qj) / (D * D) - 2. * c * c * wi * wj * Q / (D * D * D);
+    return -(2. * m_a[i][j]) / D + c * (wj * Qi + wi * Qj) / (D * D) - 2. * c * c * wi * wj * Q / (D * D * D)
+           + m_d3 * 2. * ((m_u[i] * m_z[j] + m_u[j] * m_z[i]) * m_Nz[s] + m_z[i] * m_z[j] * m_Y[s]);
   }
   virtual double d3v(int i, int j, int k) const {
     int s = m_sector[i];
@@ -140,7 +151,8 @@ public:
     const double wi = m_w[i], wj = m_w[j], wk = m_w[k];
     return c * (wk * Qij + wj * Qik + wi * Qjk) / pow(D, 2)
          - 2. * c * c * (wj * wk * Qi + wi * wk * Qj + wi * wj * Qk) / pow(D, 3)
-         + 6. * c * c * c * wi * wj * wk * Q / pow(D, 4);
+         + 6. * c * c * c * wi * wj * wk * Q / pow(D, 4)
+         + m_d3 * 2. * (m_u[i] * m_z[j] * m_z[k] + m_u[j] * m_z[i] * m_z[k] + m_u[k] * m_z[i] * m_z[j]);
   }
   virtual double d4v(int i, int j, int k, int l) const {
     int s = m_sector[i];
@@ -167,6 +179,8 @@ protected:
       vector<double> param(m_a[i]);
       param.push_back(m_sector[i]);
       param.push_back(m_w[i]);
+      param.push_back(m_u[i]);
+      param.push_back(m_z[i]);
       if (MapMF.count(param) == 0) {
         MapMF[param] = m_componentsNumber;
         m_componentsFrom.push_back(i);
@@ -180,7 +194,9 @@ protected:
   double m_c;
   vector<int> m_sector;
   vector<double> m_w;
-  vector<double> m_Qs, m_ns, m_Qi;
+  double m_d3;
+  vector<double> m_u, m_z;
+  vector<double> m_Qs, m_ns, m_Qi, m_Y, m_Nz;
 };
 
 map<string, double> params = {
@@ -207,6 +223,19 @@ map<string, double> params = {
   {"yyfull", 0},
   {"cnonstrange", 0},   // 1: Clausius denominator uses the non-strange baryon density only        // 1: b_ij of hyperon-hyperon pairs without the strangeness factor (bform 3 isospin value)       // 1: print the baryons hidden in the Yother column (Y > 1e-3) for every row
   {"bform", 3},         // b_ij form: 0 linear Eq. 6, 1 positive in S, 2 positive log-linear, 3 positive + bounded (default)
+  {"iclamp", 0.25},     // |I3_i I3_j| cap in the isospin terms of a_ij (rule 2) and b_ij (bform 3); 0.25 = like/unlike rule
+  {"isogs", 0},         // 1: isospin terms only between ground-state baryons (N, Lambda, Sigma, Xi, Omega); resonances isoscalar
+  {"resint", 1},        // 0: baryon resonances (non-ground states) do not interact (a_ij = b_ij = 0)
+  {"width", 0},         // 1: energy-dependent Breit-Wigner widths (eBW); only for the lqcd modes
+  {"printi3", 0},
+  {"aRes", 1.}, {"bRes", 1.},   // factors on a_ij, b_ij of pairs with at least one baryon resonance (non-ground state)
+  {"aDel", 1.}, {"bDel", 1.},   // extra factors on a_ij, b_ij of pairs with at least one Delta-family baryon
+  {"wRes", 1.},
+  {"fam", 0},           // 1: factorized ansatz a_ij = A_I(i,j) eta_i eta_j, b_ij = B_I(i,j) xi_i xi_j (replaces aBS, bBS power law)
+  {"etaL", 1.}, {"etaS", 1.}, {"etaX", 1.}, {"etaO", -1.},  // attraction factors of the Lambda, Sigma, Xi, Omega families (etaO < 0: etaX^1.5)
+  {"etaR", 1.}, {"xiR", 1.},   // extra attraction / core factors of baryon resonances (non-ground states)
+  {"xiS", 1.},          // core factor per unit |S|: xi_i = xiS^|S_i|
+  {"d3", 0.},           // GeV fm^6: three-body hyperon term v3 = d3 n_Y n_B^2 (n_B: all baryons)                 // weight of baryon resonances in the Clausius denominator 1 + c sum_i w_i n_i       // 1: print B, S, Q, I3 used in a_ij, b_ij for selected (anti)baryons
   {"rule", 2},          // 0: isospin blind, 1: x_ij = xbar + dx * I3_i I3_j, 2: like/unlike by sign(I3_i I3_j) (as in NeutronStars-DDHRG-c0)
   {"ev", 0},            // 0: TVM, 1: CS, 2: VDW
   {"snm", 0},           // 1: symmetric nuclear matter test (nucleons only, Q/B = 1/2, no leptons)
@@ -298,11 +327,28 @@ int main(int argc, char *argv[])
       if (p.BaryonCharge() > 0) sector[i] = 1;
       if (p.BaryonCharge() < 0) sector[i] = 2;
     }
+    const double iclamp = params["iclamp"];
+    const bool isogs = (params["isogs"] != 0.), resint = (params["resint"] != 0.);
+    vector<int> gs(N, 0);
+    for (int i = 0; i < N; ++i) {
+      long long id = llabs(model->TPS()->Particle(i).PdgId());
+      gs[i] = (id == 2212 || id == 2112 || id == 3122 || id == 3222 || id == 3212 || id == 3112 || id == 3322 || id == 3312 || id == 3334);
+    }
+    auto pI3 = [&](int i, int j) { return (isogs && !(gs[i] && gs[j])) ? 0. : i3[i] * i3[j]; };
+    if (params["printi3"] != 0.) {
+      for (int i = 0; i < N; ++i) {
+        const auto &p = model->TPS()->Particle(i);
+        if (p.BaryonCharge() != 0 && p.Mass() < 1.70)
+          cout << "I3 " << setw(16) << p.Name() << setw(10) << p.PdgId() << "  B=" << setw(3) << p.BaryonCharge() << " S=" << setw(3) << p.Strangeness()
+               << " Q=" << setw(3) << p.ElectricCharge() << "  I3=" << setw(5) << i3[i] << "  ground=" << gs[i] << endl;
+      }
+    }
     for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) {
       if (sector[i] == 0 || sector[i] != sector[j]) continue;
-      double prod = i3[i] * i3[j];
+      double prod = pI3(i, j);
       if (rule == 0) { aij[i][j] = a; bij[i][j] = b; }
       else if (rule == 1) { aij[i][j] = a + da * prod; bij[i][j] = b + db * prod; }
+      else if (fabs(iclamp - 0.25) > 1e-12) { aij[i][j] = a + da * min(max(prod, -iclamp), iclamp); bij[i][j] = b + db * min(max(prod, -iclamp), iclamp); }
       else {
         if (fabs(prod) < 1e-12) { aij[i][j] = a; bij[i][j] = b; }
         else if (prod > 0.) { aij[i][j] = ann; bij[i][j] = bnn; }
@@ -325,14 +371,14 @@ int main(int argc, char *argv[])
     for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) {
       if (sector[i] == 0 || sector[i] != sector[j]) continue;
       const double nBS = Bq[i] * Sq[j] + Sq[i] * Bq[j];   // <= 0 for baryon and antibaryon pairs
-      const double pI = i3[i] * i3[j];
+      const double pI = pI3(i, j);
       if (bform == 0)      bij[i][j] = b + db * pI + bBS * nBS;
       else if (bform == 1) bij[i][j] = (b + db * pI) * pow(xBS, -nBS);
       else if (bform == 2) bij[i][j] = bgeo * exp(2. * pI * lrho) * pow(xBS, -nBS);
-      else                 bij[i][j] = (b + db * min(max(pI, -0.25), 0.25)) * pow(xBS, -nBS);   // bform 3
+      else                 bij[i][j] = (b + db * min(max(pI, -iclamp), iclamp)) * pow(xBS, -nBS);   // bform 3 (iclamp = 0.25 default)
       // yyfull 1: hyperon-hyperon pairs (both baryons strange) keep the nucleon-like value, i.e. the strangeness
       // factor acts on hyperon-nucleon pairs only (hypernuclear data constrain YN, not YY)
-      if (yyfull && Sq[i] != 0. && Sq[j] != 0.) bij[i][j] = b + db * min(max(pI, -0.25), 0.25);
+      if (yyfull && Sq[i] != 0. && Sq[j] != 0.) bij[i][j] = b + db * min(max(pI, -iclamp), iclamp);
       if (bij[i][j] < bmin) { bmin = bij[i][j]; imin = i; jmin = j; }
       if (bij[i][j] < 0.) ++nneg;
     }
@@ -353,6 +399,47 @@ int main(int argc, char *argv[])
         if (sector[i] == 0 || sector[i] != sector[j]) continue;
         aij[i][j] *= pow(yBS, -(Bq[i] * Sq[j] + Sq[i] * Bq[j]));
       }
+    if (!resint)
+      for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j)
+        if (sector[i] != 0 && (!gs[i] || !gs[j])) { aij[i][j] = 0.; bij[i][j] = 0.; }
+    vector<double> u3(N, 0.), z3(N, 0.);
+    if (params["fam"] != 0.) {
+      if (params["aBS"] != 0. || params["bBS"] != 0.) { cerr << "ERROR: fam 1 replaces aBS, bBS; set them to 0" << endl; return 1; }
+      vector<double> eta(N, 1.), xi(N, 1.);
+      const double etaO = params["etaO"] < 0. ? pow(params["etaX"], 1.5) : params["etaO"];
+      for (int i = 0; i < N; ++i) {
+        if (sector[i] == 0) continue;
+        string nm = model->TPS()->Particle(i).Name();
+        if (nm.rfind("anti-", 0) == 0) nm = nm.substr(5);
+        if (nm.rfind("Lambda", 0) == 0) eta[i] = params["etaL"];
+        else if (nm.rfind("Sigma", 0) == 0) eta[i] = params["etaS"];
+        else if (nm.rfind("Xi", 0) == 0) eta[i] = params["etaX"];
+        else if (nm.rfind("Omega", 0) == 0) eta[i] = etaO;
+        else if (Sq[i] != 0.) { cerr << "ERROR: unclassified strange baryon " << nm << endl; return 1; }
+        xi[i] = pow(params["xiS"], fabs(Sq[i]));
+        if (!gs[i]) { eta[i] *= params["etaR"]; xi[i] *= params["xiR"]; }
+        u3[i] = (Sq[i] != 0.) ? 1. : 0.; z3[i] = 1.;   // v3 = d3 n_Y n_B^2: hyperons repelled by all baryons (YNN, YYN, YYY)
+      }
+      if (params["xiS"] < 0. || params["xiR"] < 0.) { cerr << "ERROR: xiS, xiR must be >= 0 (b_ij >= 0)" << endl; return 1; }
+      for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) {
+        if (sector[i] == 0 || sector[i] != sector[j]) continue;
+        aij[i][j] *= eta[i] * eta[j]; bij[i][j] *= xi[i] * xi[j];
+      }
+      if (params["printi3"] != 0.)
+        for (int i = 0; i < N; ++i) if (sector[i] == 1 && model->TPS()->Particle(i).Mass() < 1.6)
+          cout << "FAM " << setw(16) << model->TPS()->Particle(i).Name() << "  eta=" << eta[i] << "  xi=" << xi[i] << "  ground=" << gs[i] << endl;
+    }
+    {
+      const double aRes = params["aRes"], bRes = params["bRes"], aDel = params["aDel"], bDel = params["bDel"];
+      if (aRes < 0. || bRes < 0. || aDel < 0. || bDel < 0.) { cerr << "ERROR: aRes, bRes, aDel, bDel must be >= 0" << endl; return 1; }
+      vector<int> isDel(N, 0);
+      for (int i = 0; i < N; ++i) isDel[i] = (model->TPS()->Particle(i).Name().rfind("Delta", 0) == 0 || model->TPS()->Particle(i).Name().rfind("anti-Delta", 0) == 0);
+      for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) {
+        if (sector[i] == 0 || sector[i] != sector[j]) continue;
+        if (!gs[i] || !gs[j]) { aij[i][j] *= aRes; bij[i][j] *= bRes; }
+        if (isDel[i] || isDel[j]) { aij[i][j] *= aDel; bij[i][j] *= bDel; }
+      }
+    }
     ExcludedVolumeModelBase *ev = (evtype == 1) ? (ExcludedVolumeModelBase*)new ExcludedVolumeModelCS()
                                 : (evtype == 2) ? (ExcludedVolumeModelBase*)new ExcludedVolumeModelVDW()
                                                 : (ExcludedVolumeModelBase*)new ExcludedVolumeModelTVM();
@@ -361,7 +448,8 @@ int main(int argc, char *argv[])
     // attraction is a property of the nucleon medium; a hyperon then gets no "c-term" repulsion of its own)
     vector<double> wden(N, 1.);
     if (params["cnonstrange"] != 0.) for (int i = 0; i < N; ++i) if (Sq[i] != 0.) wden[i] = 0.;
-    model->SetMeanFieldModel(new MeanFieldModelMultiClausius(aij, c, sector, wden));
+    for (int i = 0; i < N; ++i) if (sector[i] != 0 && !gs[i]) wden[i] *= params["wRes"];
+    model->SetMeanFieldModel(new MeanFieldModelMultiClausius(aij, c, sector, wden, params["d3"], u3, z3));
     cout << "a=" << a << " b=" << b << " c=" << c << " a_nn=" << ann << " a_pn=" << apn
          << " b_nn=" << bnn << " b_pn=" << bpn << " b_BS=" << bBS << " (b_ij from Eq. 6, bform " << bform << ") rule(a)=" << rule
          << " a_BS=" << aBS << " ev=" << evtype << endl;
@@ -371,6 +459,7 @@ int main(int argc, char *argv[])
   }
 
   model->SetUseWidth(false);
+  if (params["width"] != 0. && params["lqcd"] != 0.) model->SetUseWidth(ThermalParticle::eBW);
   model->SetStatistics(true);
   model->SetCalculationType(IdealGasFunctions::Quadratures);
 
@@ -416,7 +505,7 @@ int main(int argc, char *argv[])
       vBS[i] = vB[i] + vS[i]; vBQ[i] = vB[i] + vQ[i]; vQS[i] = vQ[i] + vS[i];
     }
     model->SetBaryonChemicalPotential(0.); model->SetElectricChemicalPotential(0.); model->SetStrangenessChemicalPotential(0.);
-    cout << "LQCD   T[MeV]     chi2B       chi4B       chi2S     chi11BS       chi2Q     chi11BQ     chi11QS    P/T^4   chi31BS/11  chi22BS/11  chi13BS/11  chi31BQ/11" << endl;
+    cout << "LQCD   T[MeV]     chi2B       chi4B       chi2S     chi11BS       chi2Q     chi11BQ     chi11QS    P/T^4   chi31BS/11  chi22BS/11  chi13BS/11  chi31BQ/11  chi22BQ/11  chi13BQ/11" << endl;
     for (double T = params["lqcd_Tmin"]; T <= params["lqcd_Tmax"] + 1e-9; T += params["lqcd_dT"]) {
       model->SetTemperature(T * 1e-3);
       model->FillChemicalPotentials();
@@ -438,13 +527,34 @@ int main(int argc, char *argv[])
         c13 = (D2 / 8. - D1 / 4.) / 3.; c31 = D1 / 4. - c13;
         c11 = 0.5 * (c2BX - cB[1] - c2X);
       };
+      // lqcd 2: also print chi2, chi4 of the charge B + t Q + s S on the grid t, s = -2..2 (25 directions);
+      // all 2nd- and 4th-order BQS susceptibilities follow from a polynomial fit (done in the analysis script)
+      if (params["lqcd"] >= 2.) {
+        for (int it = -2; it <= 2; ++it) for (int is = -2; is <= 2; ++is) {
+          vector<double> v(Np); for (int i = 0; i < Np; ++i) v[i] = vB[i] + it * vQ[i] + is * vS[i];
+          auto cv = model->CalculateChargeFluctuations(v, 4);
+          cout << "LQCDV " << setw(8) << T << setw(4) << it << setw(4) << is << setprecision(12) << setw(22) << cv[1]
+               << setw(22) << cv[3] << setprecision(6) << endl;
+        }
+      }
+      if (params["lqcd"] >= 3.) {
+        const double h = 0.1;
+        vector<double> mst;
+        for (int k = -3; k <= 3; ++k) {
+          model->SetBaryonChemicalPotential(k * h * T * 1e-3); model->FillChemicalPotentials();
+          model->CalculatePrimordialDensities();
+          cout << "LQCDP " << setw(8) << T << setw(4) << k << setprecision(14) << setw(24) << model->Pressure() / T3 << setprecision(6) << endl;
+        }
+        model->SetBaryonChemicalPotential(0.); model->FillChemicalPotentials(); model->CalculatePrimordialDensities();
+      }
       double s11, s31, s22, s13, q11, q31, q22, q13;
       mixed4(vS, c2S, c2BS, s11, s31, s22, s13);
       mixed4(vQ, c2Q, c2BQ, q11, q31, q22, q13);
       cout << "LQCD " << setw(8) << T << setw(12) << cB[1] << setw(12) << cB[3] << setw(12) << c2S
            << setw(12) << s11 << setw(12) << c2Q << setw(12) << q11
            << setw(12) << 0.5 * (c2QS - c2Q - c2S) << setw(10) << model->Pressure() / T3
-           << setw(12) << s31 / s11 << setw(12) << s22 / s11 << setw(12) << s13 / s11 << setw(12) << q31 / q11 << endl;
+           << setw(12) << s31 / s11 << setw(12) << s22 / s11 << setw(12) << s13 / s11 << setw(12) << q31 / q11
+           << setw(12) << q22 / q11 << setw(12) << q13 / q11 << endl;
     }
     return 0;
   }
