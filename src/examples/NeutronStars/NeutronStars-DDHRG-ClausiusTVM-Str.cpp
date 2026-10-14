@@ -440,6 +440,25 @@ int main(int argc, char *argv[])
         if (isDel[i] || isDel[j]) { aij[i][j] *= aDel; bij[i][j] *= bDel; }
       }
     }
+    // Family-pair factors (identifiability study): optional params fa_X_Y, fb_X_Y multiply a_ij, b_ij of all
+    // (anti)baryon pairs with families X <= Y in the order N, R0 (non-strange resonances), L, S, X, O, RS (strange resonances)
+    {
+      static const vector<string> order = {"N", "R0", "L", "S", "X", "O", "RS"};
+      vector<int> fi(N, -1);
+      for (int i = 0; i < N; ++i) {
+        if (sector[i] == 0) continue;
+        long long id = llabs(model->TPS()->Particle(i).PdgId());
+        string f = (id == 2212 || id == 2112) ? "N" : (id == 3122) ? "L" : (id == 3222 || id == 3212 || id == 3112) ? "S"
+                 : (id == 3322 || id == 3312) ? "X" : (id == 3334) ? "O" : (Sq[i] == 0.) ? "R0" : "RS";
+        fi[i] = static_cast<int>(find(order.begin(), order.end(), f) - order.begin());
+      }
+      for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) {
+        if (sector[i] == 0 || sector[i] != sector[j]) continue;
+        const string key = order[min(fi[i], fi[j])] + "_" + order[max(fi[i], fi[j])];
+        if (params.count("fa_" + key)) aij[i][j] *= params["fa_" + key];
+        if (params.count("fb_" + key)) bij[i][j] *= params["fb_" + key];
+      }
+    }
     ExcludedVolumeModelBase *ev = (evtype == 1) ? (ExcludedVolumeModelBase*)new ExcludedVolumeModelCS()
                                 : (evtype == 2) ? (ExcludedVolumeModelBase*)new ExcludedVolumeModelVDW()
                                                 : (ExcludedVolumeModelBase*)new ExcludedVolumeModelTVM();
@@ -462,6 +481,29 @@ int main(int argc, char *argv[])
   if (params["width"] != 0. && params["lqcd"] != 0.) model->SetUseWidth(ThermalParticle::eBW);
   model->SetStatistics(true);
   model->SetCalculationType(IdealGasFunctions::Quadratures);
+
+  // yields 1: hadron yields at chemical freeze-out (yT [GeV], ymuB [GeV], yV [fm^3], ygS, yQB) with strong+EM feed-down, then exit.
+  // ymuB = 0: all chemical potentials zero (LHC); otherwise muS from S = 0 and muQ from Q/B = yQB. Use include_leptons 0.
+  if (params["yields"] != 0.) {
+    model->SetTemperature(params["yT"]);
+    model->SetGammaS(params.count("ygS") ? params["ygS"] : 1.);
+    model->SetBaryonChemicalPotential(params["ymuB"]);
+    model->SetElectricChemicalPotential(0.); model->SetStrangenessChemicalPotential(0.);
+    if (params["ymuB"] != 0.) {
+      model->SetQoverB(params.count("yQB") ? params["yQB"] : 0.4);
+      model->ConstrainMuS(true); model->ConstrainMuQ(true); model->FixParameters();
+    } else { model->ConstrainMuS(false); model->ConstrainMuQ(false); model->FillChemicalPotentials(); }
+    model->CalculateDensities();
+    const double V = params.count("yV") ? params["yV"] : 1.;
+    cout << setprecision(10) << "YPAR T " << params["yT"] << " muB " << params["ymuB"] << " muQ " << model->Parameters().muQ
+         << " muS " << model->Parameters().muS << " nB " << model->BaryonDensity() << " ok " << model->IsLastSolutionOK() << endl;
+    for (long long pdg : {211LL, -211LL, 321LL, -321LL, 2212LL, -2212LL, 3122LL, -3122LL, 3312LL, -3312LL, 3334LL, -3334LL, 333LL, 313LL, -313LL, 3124LL}) {
+      if (model->TPS()->PdgToId(pdg) < 0) continue;
+      cout << "YLD " << pdg << " " << V * model->GetDensity(pdg, Feeddown::Primordial) << " " << V * model->GetDensity(pdg, Feeddown::Electromagnetic) << endl;
+    }
+    delete model;
+    return 0;
+  }
 
   // PDG ids of reported species
   vector<pair<string, long long>> spec = {
