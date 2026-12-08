@@ -1,0 +1,11 @@
+# Isospin-blind Clausius mean field + TVM excluded volume (Eq. 5 with a_ij=a, b_ij=b)
+# Symmetric matter: n0=0.16 fm^-3, E/A=-16 MeV, K0=250 MeV (c=4.5 fm^3)
+# This configuration reproduces Fig. 1(a,b) of arXiv:2609.05777
+muBmin 0.960
+muBmax 2.600
+muBstep 0.010
+include_leptons 1
+a 0.467976
+b 1.923232
+c 4.5
+ev 0

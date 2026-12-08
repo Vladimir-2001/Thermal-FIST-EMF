@@ -1,0 +1,17 @@
+# Same inputs as NeutronStars-DDHRG-c0.cpp (aBar=0.35, bBar=4.3, ratios 2.6/1.7, like/unlike rule, c=0)
+# plus Gibbs mixed phases and the pi- condensation bound (mesons kept).
+# Note: above ~2.7 n0 the stock EV inversion is slow here (minutes per point); see the python solver in fig1-check/t0solver.
+a 0.35
+b 4.3
+c 0
+ra 2.6
+rb 1.7
+muBmax 1.80
+rule 2
+gibbs 1
+bec 1
+include_mesons 1
+muBmin 0.990
+muBfine 0.990
+muBstep 0.010
+muQinit -0.135

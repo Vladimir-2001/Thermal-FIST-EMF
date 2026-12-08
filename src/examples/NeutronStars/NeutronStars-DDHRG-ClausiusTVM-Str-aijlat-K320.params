@@ -1,0 +1,23 @@
+# Hadron-specific a_ij and b_ij (isospin + strangeness), K0 = 320 MeV, isospin-split set (J, L fitted, E/A = -16 MeV at n0)
+# b_ij = (bbar + db_I [I3_i I3_j]) (1 - b_BS/bbar)^n_ij,  a_ij = (abar + da_I [I3_i I3_j]) (1 - a_BS/abar)^n_ij,  n_ij = -(B_i S_j + S_i B_j)
+# Clausius denominator 1 + c n_B (Eq. 5, all baryons). a_BS, b_BS FIXED BY mu_B = 0 LATTICE QCD + U_Lambda(n0) = -28 MeV:
+#   chi31BS/chi11BS (Wuppertal-Budapest, arXiv:1805.04445, N_tau = 12) at T = 135, 140, 145, 150 MeV, chi2 = 0.36/3
+#   x = 1 - b_BS/bbar = 0.537 [0.450, 0.615] (Delta chi2 = 1),  y = 1 - a_BS/abar = 0.532
+a 0.42718058637705564
+b 2.5680958534435474
+c 3.0
+ra 2.6920918313022897
+rb 1.759508246443449
+rule 2
+bform 3
+bBS 1.1891
+aBS 0.2000
+bec 1
+muBmin 0.960
+muBfine 0.960
+muBstepfine 0.0005
+muBstep 0.005
+muBmax 1.9
+muQinit -0.09
+gibbs 1
+compute_cs2 0

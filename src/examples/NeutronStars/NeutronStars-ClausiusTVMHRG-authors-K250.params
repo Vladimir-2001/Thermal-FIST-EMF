@@ -1,0 +1,11 @@
+# Same single-channel nn scheme for the K0=250 MeV fit (c=4.5 fm^3). The nn values below come from
+# my own fit to n0=0.16, E/A=-16, J=32.5, L=58.9 (b_bar=1.9232, b_pn/b_nn=1.572, a_bar=0.4680, a_pn/a_nn=2.736);
+# they reproduce the paper's K0=250 M-R curve, but confirm the exact values with the authors.
+muBmin 0.940
+muBmax 2.700
+muBstep 0.005
+include_leptons 1
+a 0.2505
+b 1.4955
+c 4.5
+ev 0

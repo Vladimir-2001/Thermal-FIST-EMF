@@ -1,0 +1,29 @@
+# Hadron-specific a_ij and b_ij with isospin AND strangeness dependence, K0 = 250 MeV (isospin-split set:
+# symmetric matter saturates at n0 = 0.16 fm^-3, E/A = -16 MeV; J, L fitted; the nn channel equals the Fig. 1 preset)
+#   a_nn = 0.25054, a_np = 0.68541 GeV fm^3;  b_nn = 1.49546, b_np = 2.35101 fm^3
+# b_ij = (bbar + db_I [I3_i I3_j]) (1 - b_BS/bbar)^n_ij,  b_BS = 0.3 fm^3          (Eq. 6, always-positive form, bform 3)
+# a_ij = (abar + da_I [I3_i I3_j]) (1 - a_BS/abar)^n_ij,  a_BS = 0.18661 GeV fm^3  (same form for the attraction, rule 2)
+# n_ij = -(B_i S_j + S_i B_j), [p] = clamp(p, -1/4, 1/4), db_I = 2 (b_nn - b_np), da_I = 2 (a_nn - a_np)
+# a_BS from U_Lambda(n0) = -28 MeV in symmetric matter: U_N = -61.94, U_Sigma = -27.99, U_Xi = -7.96, U_Omega = 3.67 MeV
+a 0.4679763697182755
+b 1.9232320326388233
+c 4.5
+ra 2.735686895783336
+rb 1.5720993527301117
+rule 2
+bform 3
+bBS 0.3
+aBS 0.18661
+# T = 0 Bose bound ON (bec 1): pi- / pi+ condensate if neutrality needs |mu_Q| > m_pi
+bec 1
+# start at 0.7 n0: below it the split set has two coexisting solutions (the BPS crust replaces this region)
+muBmin 0.960
+muBfine 0.960
+muBstepfine 0.0005
+muBstep 0.005
+# the excluded-volume solver stalls above this muB (~11.8 n0), well past the TOV maximum
+muBmax 2.455
+muQinit -0.09
+# gibbs 1: needed for the isospin-split sets (n_Q(muQ) jumps across 0 at the isospin-polarization transition)
+gibbs 1
+compute_cs2 0

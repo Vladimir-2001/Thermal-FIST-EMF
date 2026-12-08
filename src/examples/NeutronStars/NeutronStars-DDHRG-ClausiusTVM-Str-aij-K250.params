@@ -1,0 +1,27 @@
+# Hadron-specific a_ij and b_ij, K0 = 250 MeV (Fig. 1 nucleon parameters: a_np = a_nn, b_np = b_nn):
+# b_ij = (bbar + db_I [I3_i I3_j]) (1 - b_BS/bbar)^n_ij      (Eq. 6, always-positive form, bform 3), b_BS = 0.3 fm^3
+# a_ij = (abar + da_I [I3_i I3_j]) (1 - a_BS/abar)^n_ij      (analogue of Eq. 6 for the attraction)
+# n_ij = -(B_i S_j + S_i B_j) strange units in the pair, [p] = clamp(p, -1/4, 1/4) (rule 2)
+# a_BS fixed by U_Lambda(n0) = -28 MeV in symmetric matter (test particle, upot 1):
+#   U_N = -31.79 MeV, U_Lambda = U_Sigma = -28.0, U_Xi = -24.51, U_Omega = -21.29 MeV;
+#   a_ij/abar = 0.897^n_ij
+ann 0.2505
+anp 0.2505
+bnn 1.4955
+bnp 1.4955
+c 4.5
+rule 2
+bBS 0.3
+bform 3
+aBS 0.02581
+# same muB grid as the Fig. 1 tables
+muBmin 0.9396
+muBfine 0.990
+muBstepfine 0.0005
+muBstep 0.005
+muBmax 3.0
+muQinit -0.001
+# T = 0 Bose bound ON (bec 1): pi- / pi+ condensate if neutrality needs |mu_Q| > m_pi
+bec 1
+gibbs 0
+compute_cs2 0

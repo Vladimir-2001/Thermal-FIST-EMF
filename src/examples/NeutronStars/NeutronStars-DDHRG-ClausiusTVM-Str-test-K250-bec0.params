@@ -1,0 +1,27 @@
+# Test for example-NeutronStars-DDHRG-ClausiusTVM-Str: Fig. 1 parameters for K0 = 250 MeV
+# (a_np = a_nn, b_np = b_nn, as in NeutronStars-ClausiusTVMHRG-K250.params) plus the strangeness
+# dependence of Eq. 6 with b_BS = 0.3 fm^3 (Fig. 3), in the always-positive form (bform 3):
+# b_ij = (bbar + db_I [I3_i I3_j]) (1 - b_BS/bbar)^(-(B_i S_j + S_i B_j)), [p] = clamp(p, -1/4, 1/4),
+# so 0 < b_ij <= max(b_nn, b_np) for every pair
+# (for b_nn = b_np this is bbar (1 - b_BS/bbar)^(number of strange units in the pair)); bform 0 = linear Eq. 6 as printed
+# T = 0 Bose bound switched OFF (bec 0): no condensates; the table ends where neutrality would need mu_Q > +m_pi
+ann 0.2505
+anp 0.2505
+bnn 1.4955
+bnp 1.4955
+c 4.5
+rule 2
+bBS 0.3
+bform 3
+bec 0
+# same muB grid as the Fig. 1 tables
+muBmin 0.9396
+muBfine 0.990
+muBstepfine 0.0005
+muBstep 0.005
+muBmax 3.0
+muQinit -0.001
+# gibbs 0: uniform neutral matter (seconds); gibbs 1 adds the Gibbs construction (much slower)
+gibbs 0
+# 0 = c_s^2 from dP/de in the plot script (fast)
+compute_cs2 0

@@ -1,0 +1,17 @@
+# Isospin-dependent Clausius-TVM (text of arXiv:2609.05777, Sec. 3)
+# Symmetric matter: n0=0.16 fm^-3, E/A=-16 MeV, K0=320 MeV (c=3.0 fm^3); J=32.5 MeV, L=58.9 MeV
+# like/unlike rule for hyperons and Deltas, Gibbs mixed phases, pi- condensation bound
+a 0.427181
+b 2.568096
+c 3.0
+ra 2.692092
+rb 1.759508
+muBmax 2.4
+rule 2
+gibbs 1
+bec 1
+include_mesons 1
+muBmin 0.990
+muBfine 0.990
+muBstep 0.010
+muQinit -0.135

@@ -1,0 +1,28 @@
+# Hadron-specific a_ij and b_ij with isospin AND strangeness dependence, K0 = 564 MeV (isospin-split set:
+# symmetric matter saturates at n0 = 0.16 fm^-3, E/A = -16 MeV; J, L fitted; the nn channel equals the Fig. 1 preset)
+#   a_nn = 0.20088, a_np = 0.49677 GeV fm^3;  b_nn = 3.08223, b_np = 5.48005 fm^3
+# b_ij = (bbar + db_I [I3_i I3_j]) (1 - b_BS/bbar)^n_ij,  b_BS = 0.3 fm^3          (Eq. 6, always-positive form, bform 3)
+# a_ij = (abar + da_I [I3_i I3_j]) (1 - a_BS/abar)^n_ij,  a_BS = 0.17441 GeV fm^3  (same form for the attraction, rule 2)
+# n_ij = -(B_i S_j + S_i B_j), [p] = clamp(p, -1/4, 1/4), db_I = 2 (b_nn - b_np), da_I = 2 (a_nn - a_np)
+# a_BS from U_Lambda(n0) = -28 MeV in symmetric matter: U_N = -82.05, U_Sigma = -28.0, U_Xi = -2.03, U_Omega = 10.09 MeV
+a 0.3488211448066508
+b 4.281137554929672
+c 0.0
+ra 2.472981074465318
+rb 1.7779503352432582
+rule 2
+bform 3
+bBS 0.3
+aBS 0.17441
+# T = 0 Bose bound ON (bec 1): pi- / pi+ condensate if neutrality needs |mu_Q| > m_pi
+bec 1
+# start at 0.7 n0: below it the split set has two coexisting solutions (the BPS crust replaces this region)
+muBmin 0.960
+muBfine 0.960
+muBstepfine 0.0005
+muBstep 0.005
+muBmax 3.0
+muQinit -0.09
+# gibbs 1: needed for the isospin-split sets (n_Q(muQ) jumps across 0 at the isospin-polarization transition)
+gibbs 1
+compute_cs2 0

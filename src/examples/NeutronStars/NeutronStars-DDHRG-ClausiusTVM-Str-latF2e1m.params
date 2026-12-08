@@ -1,0 +1,21 @@
+# K0-free lattice fit 'F2e1m': K0 = 312.8 MeV (c = 3.1248), saturation n0 = 0.16 fm^-3, E/A = -16 MeV
+# isovector: ra = 2.3162, rb = 1.5544  (J = 30.56 MeV, L = 59.10 MeV);  a_nn = 0.2597, a_np = 0.6015 GeV fm^3, b_nn = 1.9657, b_np = 3.0555 fm^3
+# strangeness: x = 1 - b_BS/bbar = 0.5394, y = 1 - a_BS/abar = 0.5363 (U_Lambda(n0) = -28 MeV); lattice chi2/ndf = 39.40/22
+a 0.4305591086075479
+b 2.5105936640420525
+c 3.1248219457907442
+ra 2.316231926768736
+rb 1.5543723144492985
+rule 2
+bform 3
+bBS 1.1564884643421758
+aBS 0.1996693945230504
+bec 1
+muBmin 0.960
+muBfine 0.960
+muBstepfine 0.0005
+muBstep 0.005
+muBmax 1.9
+muQinit -0.09
+gibbs 1
+compute_cs2 0

@@ -1,0 +1,13 @@
+# Authors' Fig. 1 setup (arXiv:2609.05777): TVM excluded volume, single channel with nn-channel
+# parameters of the K0=320 MeV isospin-split fit (b_bar=2.567 fm^3, b_pn/b_nn=1.75):
+#   b = b_nn = 1.864 fm^3, a = a_nn = 0.232 GeV fm^3, c = 3.0 fm^3, applied to all baryon pairs
+# Use a mu_B step <= 5 MeV from 0.94 GeV: the BPS crust is joined at the first P(e) crossing
+# (~0.4 MeV/fm^3), so the low-density rows shape the outer layers of the star.
+muBmin 0.940
+muBmax 2.700
+muBstep 0.005
+include_leptons 1
+a 0.232
+b 1.864
+c 3.0
+ev 0

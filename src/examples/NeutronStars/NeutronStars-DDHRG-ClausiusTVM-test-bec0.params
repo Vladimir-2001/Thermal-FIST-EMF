@@ -1,0 +1,23 @@
+# Test for example-NeutronStars-DDHRG-ClausiusTVM: Fig. 1 parameters for K0 = 320 MeV
+# (a_np = a_nn, b_np = b_nn: one a, b for all baryon pairs, as in NeutronStars-ClausiusTVMHRG-K320.params)
+# with the T = 0 Bose bound switched OFF (bec 0): no bound on mu_Q (stock Thermal-FIST bosons)
+ann 0.232
+anp 0.232
+bnn 1.864
+bnp 1.864
+c 3.0
+rule 2
+bec 0
+# same muB grid as the Fig. 1 tables
+muBmin 0.9396
+muBfine 0.990
+muBstepfine 0.0005
+muBstep 0.005
+muBmax 3.0
+muQinit -0.001
+# gibbs 0: uniform neutral matter (about 20 s). gibbs 1 adds the Gibbs construction for the
+# isospin-polarization transition of strongly split a_np/a_nn, b_np/b_nn; for the previous test it gave
+# the same table above 0.3 n0 (to 1e-6) but took tens of minutes.
+gibbs 0
+# 0 = c_s^2 from dP/de in the plot script (fast)
+compute_cs2 0

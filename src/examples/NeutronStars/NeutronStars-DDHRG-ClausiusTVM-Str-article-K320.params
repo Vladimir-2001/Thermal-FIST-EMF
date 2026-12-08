@@ -1,0 +1,22 @@
+# Article case (Fig. 1 of arXiv:2609.05777), K0 = 320 MeV, run with example-NeutronStars-DDHRG-ClausiusTVM-Str:
+# a_ij = a, b_ij = b for all baryon pairs (b_BS = a_BS = 0); same physics as NeutronStars-ClausiusTVMHRG-K320.params
+ann 0.232
+anp 0.232
+bnn 1.864
+bnp 1.864
+c 3.0
+rule 2
+bBS 0
+aBS 0
+bform 3
+# same muB grid as the Fig. 1 tables
+muBmin 0.9396
+muBfine 0.990
+muBstepfine 0.0005
+muBstep 0.005
+muBmax 3.2
+muQinit -0.001
+# T = 0 Bose bound ON (bec 1): pi- / pi+ condensate if neutrality needs |mu_Q| > m_pi
+bec 1
+gibbs 0
+compute_cs2 0

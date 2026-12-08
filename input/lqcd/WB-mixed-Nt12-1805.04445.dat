@@ -1,0 +1,14 @@
+# Wuppertal-Budapest, Borsanyi et al., JHEP 10 (2018) 205, arXiv:1805.04445, 48^3 x 12 lattice (N_tau = 12, not continuum)
+# Extracted from the vector graphics of the arXiv source figures resultPlotS.pdf (chi11BS, chi31BS),
+# resultPlotSmallQ.pdf (chi11BQ, chi31BQ) and resultPlotSmallSS.pdf (chi2S, chi22BS) by reading the PDF drawing
+# operators (marker centres and error-bar segments, axes calibrated on the tick marks). The same procedure applied to
+# resultPlotB.pdf reproduces input/lqcd/WB-chiB-1805.04445.dat to 4-5 significant digits.
+#T[MeV]  chi11BS     err        chi31BS     err       chi11BQ     err        chi31BQ     err        chi2S     err        chi22BS   err
+135   -0.014933  0.000225  -0.014761  0.00118   0.0097952  0.000182  0.010418   0.00087    0.10946  0.000323   0.021489  0.00116
+140   -0.021956  0.000382  -0.022835  0.00193   0.012566   0.000193  0.011838   0.000938   0.13554  0.000461   0.030006  0.00157
+145   -0.030664  0.000343  -0.029437  0.00152   0.016099   0.000182  0.015648   0.000943   0.16678  0.000471   0.039919  0.00152
+150   -0.043133  0.000454  -0.040337  0.00207   0.019354   0.000209  0.016134   0.000976   0.20516  0.000611   0.05647   0.00199
+155   -0.058606  0.000455  -0.049046  0.00238   0.02315    0.000175  0.017393   0.00099    0.25073  0.000794   0.069819  0.00251
+160   -0.076286  0.000510  -0.056860  0.00242   0.026361   0.000176  0.015184   0.000981   0.3034   0.000926   0.085276  0.00282
+165   -0.095637  0.000404  -0.063573  0.00244   0.028001   0.000128  0.01208    0.000741   0.35781  0.000771   0.097883  0.00295
+170   -0.11530   0.000445  -0.057975  0.00262   0.028755   0.0000996 0.0086448  0.000775   0.41117  0.000861   0.098443  0.00326

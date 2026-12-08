@@ -1,0 +1,13 @@
+# Fig. 1 of arXiv:2609.05777, K0 = 320 MeV curve
+# authors' values: a=a_nn=0.232 GeV fm^3, b=b_nn=1.864 fm^3, c=3.0 fm^3
+# (explicit "a", "b", "c" lines override the preset)
+preset 320
+# fine muB grid below 0.99 GeV: the low-density rows form the star's outer layers (crust joined at the first P(e) crossing)
+muBmin 0.9396
+muBfine 0.990
+muBstepfine 0.0005
+muBstep 0.005
+muBmax 3.0
+# 0 = fast (~4 s per table); the plot script then takes c_s^2 = dP/de from the table (same curve to <0.005 in Fig. 1(a))
+# 1 = analytic c_s^2 from Thermal-FIST fluctuations: ~1 s per row, ~8 min per table, nothing printed until it ends
+compute_cs2 0

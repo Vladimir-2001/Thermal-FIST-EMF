@@ -1,0 +1,29 @@
+# Test for example-NeutronStars-DDHRG-ClausiusTVM-Str: isospin-split set (code defaults)
+# K0 = 320 MeV, c = 3, a_np/a_nn = 2.6921, b_np/b_nn = 1.7595 (J = 32.5 MeV, L = 58.9 MeV):
+# a_nn = 0.2314, a_np = 0.6230 GeV fm^3, b_nn = 1.8613, b_np = 3.2749 fm^3
+# plus Eq. 6 with b_BS = 0.3 fm^3 (Fig. 3) in the always-positive form (bform 3):
+# b_ij = (bbar + db_I [I3_i I3_j]) (1 - b_BS/bbar)^(-(B_i S_j + S_i B_j)), [p] = clamp(p, -1/4, 1/4),
+# so 0 < b_ij <= max(b_nn, b_np); the linear Eq. 6 (bform 0) gives b < 0 for Sigma-Sigma and Delta-Delta here
+# T = 0 Bose bound switched ON (bec 1): -m_pi <= mu_Q <= +m_pi, with a pi- or pi+ condensate if neutrality needs more
+a 0.42718
+b 2.56810
+ra 2.6921
+rb 1.7595
+c 3.0
+# a_ij: like/unlike rule by sign(I3_i I3_j) (a_nn, abar, a_np)
+rule 2
+bBS 0.3
+bform 3
+bec 1
+# start at 0.7 n0: below it the split set has two coexisting solutions (the BPS crust replaces this region)
+muBmin 0.960
+muBfine 0.960
+muBstepfine 0.0005
+muBstep 0.005
+# 2.25 GeV (~7.5 n0) is past the TOV maximum (n_c ~ 6 n0); the EV solver stalls near 8 n0
+muBmax 2.25
+muQinit -0.09
+# gibbs 1: needed here (isospin-polarization transition: n_Q(muQ) jumps across 0, no uniform neutral solution)
+gibbs 1
+# 0 = c_s^2 from dP/de in the plot script (fast)
+compute_cs2 0
