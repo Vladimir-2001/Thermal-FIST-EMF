@@ -202,6 +202,7 @@ endif (NOT STANDALONE_MINUIT)
 set(SRCS_COSMICEOS
 CosmicEos/EffectiveMassModel.cpp
 CosmicEos/CosmicEoS.cpp
+CosmicEos/PionInteractionModels.cpp
 )
 
 source_group("CosmicEos\\Source Files" FILES ${SRCS_HRGPCE})
@@ -209,6 +210,7 @@ source_group("CosmicEos\\Source Files" FILES ${SRCS_HRGPCE})
 set(HEADERS_COSMICEOS
 ${PROJECT_SOURCE_DIR}/include/CosmicEos/EffectiveMassModel.h
 ${PROJECT_SOURCE_DIR}/include/CosmicEos/CosmicEoS.h
+${PROJECT_SOURCE_DIR}/include/CosmicEos/PionInteractionModels.h
 )	
 
 source_group("CosmicEos\\Header Files" FILES ${HEADERS_HRGPCE})
