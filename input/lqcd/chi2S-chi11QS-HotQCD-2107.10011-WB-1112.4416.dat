@@ -1,0 +1,22 @@
+# Continuum-extrapolated lattice strangeness susceptibilities at mu = 0 (dimensionless, chi/T^2), transcribed from the tables.
+# set 1 = HotQCD, Bollweg et al., PRD 104, 074512 (2021), arXiv:2107.10011, Table IV (chi2S) and Table II (chi11QS).
+#         Columns 5-6 are chi11QS.  Error = statistical + continuum-extrapolation systematic, then the r1 scale error
+#         (Delta T ~ 0.6 MeV); both added in quadrature here.  T scale: r1 = 0.3106 fm; T_pc = 156.5(1.5) MeV.
+# set 2 = Wuppertal-Budapest, Borsanyi et al., JHEP 01 (2012) 138, arXiv:1112.4416, Table 1.
+#         Columns 5-6 are chi11us (NOT chi11QS); chi11QS = (chi2s - chi11us)/3 for isospin-symmetric u, d is derived in
+#         strangeness_check.py.  Errors = statistical + symmetrized systematic.
+# set  T[MeV]  chi2S   err      chi11   err
+1      135     0.134   0.00447  0.0576  0.00143
+1      140     0.156   0.00283  0.0655  0.00135
+1      145     0.187   0.00424  0.0760  0.00170
+1      150     0.224   0.00500  0.0883  0.00177
+1      155     0.266   0.00566  0.1018  0.00198
+1      160     0.310   0.00640  0.1160  0.00213
+2      125     0.085   0.037   -0.0331  0.0157
+2      130     0.101   0.010   -0.0376  0.0080
+2      135     0.124   0.015   -0.0397  0.0087
+2      140     0.155   0.016   -0.0438  0.0112
+2      145     0.190   0.019   -0.0457  0.0127
+2      150     0.226   0.016   -0.0469  0.0118
+2      155     0.261   0.020   -0.0447  0.0077
+2      160     0.295   0.028   -0.0407  0.0074

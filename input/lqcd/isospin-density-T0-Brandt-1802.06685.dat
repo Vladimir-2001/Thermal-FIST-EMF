@@ -1,0 +1,13 @@
+# Lattice QCD isospin density at T ~ 0 (24^3 x 32, a = 0.29 fm: T ~ 21 MeV, L ~ 7 fm), Brandt et al., PRD 98, 094510 (2018), arXiv:1802.06685, Fig. 1
+# conventions of that paper: mu_I/2 = mu_u = -mu_d (mu_I = pi+ chemical potential, condensation at mu_I = m_pi), n_I = n_u = pi+ number density;
+# units of the lattice vacuum pion mass m_pi ~ 135 MeV (2%). Extracted from the PDF vector drawing; err = half error bar.
+# The last point (mu_I/m_pi = 2.07) lies outside the plotted axis range and is not used in the fits (fit range mu_I/m_pi < 2, as in Stashko et al.)
+# mu_I/m_pi  n_I/m_pi^3  err
+0.82730 0.00634 0.00449
+0.93071 0.01225 0.00635
+1.03412 0.06808 0.01501
+1.13753 0.23224 0.00951
+1.29265 0.46180 0.01131
+1.55118 0.66681 0.00792
+1.80971 0.81803 0.00891
+2.06825 1.01805 0.00891

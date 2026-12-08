@@ -1,0 +1,11 @@
+# T = 0 isospin density n_I/m^3 vs mu_I/m (pion chemical potential; BEC onset at mu_I = m), lattice QCD of Brandt et al. (2018)
+# as plotted and fitted in Stashko et al., PRC 103, 065201 (2021), Fig. 1(a); extracted from the PDF vector drawing
+# value = marker centre, err = half error-bar length (cap to cap); m = 140 MeV
+# mu_I/m  n_I/m^3  err
+0.82615 0.00504 0.00607
+0.93044 0.01097 0.00708
+1.03505 0.06841 0.01542
+1.13820 0.23313 0.00947
+1.29352 0.46207 0.01145
+1.55230 0.66808 0.00863
+1.81021 0.82061 0.00765

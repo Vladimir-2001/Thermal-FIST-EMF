@@ -1,0 +1,7 @@
+PDG2016+ hadron list (Alba et al., Phys. Rev. D 96, 034517 (2017)) in Thermal-FIST format.
+Source: https://github.com/jordissm/PDG2021Plus  (commit 002232d, 2025-12-08), files
+  hadron-lists/PDG2016Plus/for_Thermal-FIST/PDG2016Plus_ThFIST.dat        -> list.dat (photon, pdg 22, removed)
+  hadron-lists/PDG2016Plus/for_Thermal-FIST/decays_PDG2016Plus_ThFIST.dat -> decays.dat
+Originally prepared by P. Parotto (lists from http://nsmn1.uh.edu/cratti/decays.html); repository licensed GPL-3.0.
+Check: ideal-HRG chi2Q, chi4Q (quantum statistics, zero width) reproduce the ideal-HRG curve of arXiv:2606.14491 Fig. 5
+to within the digitization accuracy (1e-4) at T = 120-155 MeV.
